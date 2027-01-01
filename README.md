@@ -35,7 +35,7 @@ python -m http.server 8000 --bind 127.0.0.1
 需要 Node.js 22 或更新版本，在此目录运行：
 
 ```powershell
-node --test tests\engine.test.js tests\report.test.js
+node --test tests\engine.test.js tests\report.test.js tests\analytics.test.js
 ```
 
 引擎测试依据 `tests\routes.json` 的游戏内模拟时间调用正常出钩接口，覆盖十层路径、部分时机窗口、错误抓取、风和闸门等。`tests\recovery-routes.json` 记录前五层失误一次后仍通关的四钩时机；`tests\observations.json` 记录十层无失误模拟路径的宝物、风和闸门数据。报告测试覆盖各档边界、金额合计与模拟的报告交互。它们不替代浏览器人工试玩、真实分享和手机真机测试。
@@ -51,5 +51,7 @@ node --test tests\engine.test.js tests\report.test.js
 ## 隐私与本地数据
 
 游戏使用浏览器 `localStorage` 保存已通关层数、已生成报告、选填目标及静音设置；存储不可用时仍可玩，但刷新后可能丢失。新一轮重置关卡与报告，不重置静音设置。游戏本身没有服务器或数据库，也不主动上传目标。
+
+正式站接入 [GoatCounter](https://exusiai.goatcounter.com/) 统计页面访问和每层通关次数。站主登录后可查看 `/fortune-mine/` 和 `level-1-cleared` 至 `level-10-cleared`（第十层即全通）；通关事件是次数，不是逐人记录。统计不使用 Cookie、不发送来源网址、链接参数、个人目标、收入或存档。服务端可能处理浏览器请求所需的网络信息，详见 [GoatCounter 隐私说明](https://www.goatcounter.com/help/privacy)。本地和其他站点不发送统计；屏蔽统计不影响游戏。
 
 分享由用户主动触发，原生分享可能向所选应用发送海报、通关层数、收入和游戏链接；海报与分享内容不包含选填目标。复制或分享的链接仅使用当前页面的 origin 和 pathname，去掉查询参数和片段。公开 Pages 后，已发布文件均可被任何人访问；浏览器、GitHub 和用户选用的分享应用可能按其自身政策处理数据。

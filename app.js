@@ -252,10 +252,11 @@
     }
     if (state.phase === 'won' || state.phase === 'lost') {
       const won = state.phase === 'won'
-      if (won) {
-        cleared = Math.max(cleared, state.level)
+      if (won && state.level > cleared) {
+        cleared = state.level
         saveRound()
         sound('win')
+        if (window.FortuneAnalytics) window.FortuneAnalytics.levelCleared(cleared)
       }
       setMode('resolving')
       pending = { time: reduce.matches ? .15 : won ? .75 : .95, run: () => roundEnd(state, won) }
