@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#51101c">
+  <meta name="description" content="每层三钩，按顺序抓齐福袋、金元宝、翡翠。跟财神闯十层，挑战百万年薪！">
+  <title>财神抓金 · 十层百万挑战</title>
+  <link rel="stylesheet" href="./game.css">
+  <link rel="stylesheet" href="./report.css">
+  <script defer src="./engine.js"></script>
+  <script defer src="./art.js"></script>
+  <script defer src="./report.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <div class="fm-shell" id="mission">
+      <header class="fm-header">
+        <div class="fm-brand">
+          <span class="fm-seal" aria-hidden="true">財</span>
+          <div><p class="fm-kicker">新春限时 · 十层百万挑战</p><h1>财神抓金</h1></div>
+        </div>
+        <button class="fm-mute fm-button" type="button" id="mute" aria-label="静音" aria-pressed="false"><span aria-hidden="true">♪</span> <span id="sound-label">音效开</span></button>
+      </header>
+      <div class="fm-layout">
+        <section class="fm-console" aria-label="闯关信息">
+          <div class="fm-level">
+            <div>
+              <p class="fm-kicker">矿洞层数 <strong id="depth">01</strong><span> / 10</span></p>
+              <h2 id="level-name">财神门</h2>
+            </div>
+            <div id="progress" class="fm-progress" aria-label="已通关 0 层"></div>
+          </div>
+          <p class="fm-rule"><span>本层规则</span><strong id="rule">固定三宝，先练顺序与摆角。</strong></p>
+          <div class="fm-metrics">
+            <div class="fm-count">
+              <span class="fm-label">剩余出钩</span>
+              <strong><span id="left">3</span> <small>/ 3</small></strong>
+            </div>
+            <div class="fm-next">
+              <canvas id="next-icon" width="96" height="96" aria-hidden="true"></canvas>
+              <div><span class="fm-label">下一件目标</span><strong id="next">福袋</strong></div>
+            </div>
+          </div>
+          <div class="fm-kit">
+            <canvas id="hook-icon" width="128" height="112" aria-hidden="true"></canvas>
+            <div><span class="fm-label">当前抓钩 · <b id="hook-level">Lv. 01</b></span><strong id="hook-name">初始铜钩</strong><p id="ability">短虚线辅助瞄准。</p></div>
+          </div>
+        </section>
+
+        <section class="fm-play" aria-label="矿洞">
+          <div class="fm-stage" id="stage" data-mode="intro">
+            <canvas id="mine" width="1080" height="1350" aria-hidden="true"></canvas>
+            <div class="fm-toast" id="toast" hidden aria-hidden="true"></div>
+            <div class="fm-shaft" id="shaft" hidden aria-hidden="true"></div>
+            <div class="fm-overlay" id="overlay">
+              <section class="fm-card" aria-labelledby="card-title" aria-describedby="card-message">
+                <p class="fm-kicker" id="card-tag">闯关图解</p>
+                <h2 id="card-title">三钩集三宝</h2>
+                <p id="card-message">三钩按顺序抓齐，向下闯十层，挑战百万年薪。</p>
+                <ol class="fm-order" id="order">
+                  <li><canvas width="120" height="120" data-kind="bag" aria-hidden="true"></canvas><span>① 福袋</span></li>
+                  <li><canvas width="120" height="120" data-kind="ingot" aria-hidden="true"></canvas><span>② 金元宝</span></li>
+                  <li><canvas width="120" height="120" data-kind="jade" aria-hidden="true"></canvas><span>③ 翡翠</span></li>
+                </ol>
+                <canvas class="fm-upgrade" id="upgrade" width="224" height="160" hidden aria-hidden="true"></canvas>
+                <p class="fm-card-detail" id="card-detail">抓错、抓到石头或空钩，都消耗一次。</p>
+                <div class="fm-card-actions"><button class="fm-button fm-gold" id="main-action" type="button">开始挑战</button><button class="fm-button fm-outline" id="sub-action" type="button" hidden>结束结算</button></div>
+              </section>
+            </div>
+          </div>
+          <div class="fm-controls">
+            <button class="fm-button fm-gold" id="fire" type="button" disabled>出钩！</button>
+            <span class="fm-input-hint">也可点矿洞<span class="fm-key-hint">或按 <kbd>空格</kbd></span></span>
+            <p class="fm-status" id="status" role="status">按顺序抓齐三宝</p>
+          </div>
+        </section>
+        <p class="fm-footer">新春小游戏 · 结果仅供娱乐</p>
+      </div>
+    </div>
+    <div id="fortune-report-root" hidden></div>
+  </main>
+  <noscript><p>此游戏需要启用 JavaScript 才能游玩。</p></noscript>
+</body>
+</html>
