@@ -24,7 +24,10 @@ body {
   display: flex;
   align-items: center;
 }
-.fm-header { justify-content: space-between; padding: 0 2px 12px; gap: 10px; }
+.fm-header { position: sticky; top: env(safe-area-inset-top); z-index: 2; justify-content: space-between; padding: 0 2px 12px; gap: 10px; background: #641823; border-radius: 0 0 12px 12px; }
+.fm-header-actions { display: flex; flex: none; gap: 5px; }
+.fm-header-actions .fm-button { padding-inline: 8px; }
+.fm-exit { font-size: 12px; white-space: nowrap; }
 .fm-brand { gap: 10px; }
 .fm-seal {
   display: grid; place-items: center;

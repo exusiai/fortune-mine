@@ -4,6 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
 const routes = require('./routes.json');
+const recoveries = require('./recovery-routes.json');
 
 const sandbox = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8'), sandbox);
@@ -79,7 +80,7 @@ function replay(level, times, report) {
     });
   });
   assert.equal(game.state.phase, 'won');
-  assert.equal(game.state.left, 0);
+  assert.equal(game.state.left, level <= 5 ? 1 : 0);
   assert.equal(game.fire(), false);
   return game.state;
 }
@@ -93,7 +94,7 @@ test('ten upgraded levels win via normal play and have usable release windows', 
     const log = [];
     const state = replay(level, times, shot => log.push(shot));
     hookNames.add(state.hookName);
-    t.diagnostic(`${level} ${state.name}：${JSON.stringify(log)}`);
+    t.diagnostic(JSON.stringify({ level, name: state.name, phase: state.phase, left: state.left, shots: log }));
     // Check each individual shot around its recorded release, leaving the other two unchanged.
     times.forEach((_, shot) => {
       for (const offset of [-4, 4]) {
@@ -104,23 +105,42 @@ test('ten upgraded levels win via normal play and have usable release windows', 
   assert.equal(hookNames.size, 10);
 });
 
-test('three distinct catches in the wrong order lose; retry restarts that level', () => {
-  const game = create(1);
-  [3.8, 719 / 120, 1024 / 120].forEach((time, i) => {
-    const { impact } = playShot(game, time);
-    assert.equal(impact.cargo, ['jade', 'bag', 'ingot'][i]);
-    if (i === 0) {
-      assert.match(impact.feedback, /^很遗憾.*顺序错/);
+test('all five introductory levels offer two of each treasure and permit one mistake', () => {
+  recoveries.forEach((times, i) => {
+    const game = create(i + 1);
+    assert.equal(game.state.maxShots, 4);
+    for (const kind of order) assert.ok(game.state.items.filter(item => item.kind === kind).length >= 2);
+    times.forEach((time, shot) => {
+      const { impact } = playShot(game, time);
+      if (shot) {
+        assert.equal(impact.cargo, order[shot - 1]);
+        return;
+      }
+      if (!i) assert.equal(impact.cargo, 'jade');
+      assert.match(impact.feedback, /^很遗憾.*还可继续/);
       assert.equal(game.state.next, 'bag');
-    }
+      assert.equal(game.state.phase, 'aim');
+    });
+    assert.equal(game.state.phase, 'won');
+    assert.equal(game.state.left, 0);
+    assert.equal(game.state.next, null);
+    assert.equal(game.fire(), false);
   });
+});
+
+test('the second miss fails even with unused hooks; retry restores all four hooks', () => {
+  const game = create(1);
+  assert.match(playShot(game, 0).impact.feedback, /顺序错.*还可继续/);
+  const { impact } = playShot(game, game.state.time);
+  assert.match(impact.feedback, /剩余出钩不足/);
+  assert.equal(game.state.left, 2);
   assert.equal(game.state.phase, 'lost');
   assert.equal(game.fire(), false);
   const stopped = game.state;
   game.step(10);
   assert.deepEqual(game.state, stopped);
   assert.equal(replay(1, routes[0]).hookName, stopped.hookName);
-  assert.equal(create(2).state.left, 3);
+  assert.equal(create(1).state.left, 4);
   assert.notEqual(create(2).state.hookName, stopped.hookName);
 });
 
@@ -133,6 +153,9 @@ test('duplicates, empty throws and rocks spend a shot and explain the miss immed
   assert.equal(game.state.combo, 0);
   assert.equal(game.state.next, 'ingot');
   assert.equal(playShot(game, 910 / 120).impact.cargo, 'ingot');
+  assert.equal(game.state.next, 'jade');
+  assert.equal(game.state.phase, 'aim');
+  playShot(game, game.state.time);
   assert.equal(game.state.phase, 'lost');
 
   const empty = playShot(create(1), 1.85).impact;
@@ -142,6 +165,18 @@ test('duplicates, empty throws and rocks spend a shot and explain the miss immed
     const rock = playShot(create(level), time).impact;
     assert.equal(rock.cargo, 'rock');
     assert.match(rock.feedback, /^很遗憾.*石头/);
+  }
+});
+
+test('later levels retain three shots and no recoverable misses', () => {
+  for (let level = 6; level <= 10; level++) {
+    const game = create(level);
+    assert.equal(game.state.maxShots, 3);
+    assert.equal(game.state.items.filter(item => item.kind === 'bag').length, 2);
+    for (const kind of ['ingot', 'jade']) assert.equal(game.state.items.filter(item => item.kind === kind).length, 1);
+    for (let i = 0; i < 3; i++) playShot(game, game.state.time);
+    assert.equal(game.state.phase, 'lost');
+    assert.equal(game.state.left, 0);
   }
 });
 

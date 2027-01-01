@@ -29,15 +29,18 @@
   const gate = (y, center, width, travel, speed, offset) => [y, 20, center, width, travel, speed, offset];
   const levels = [
     ['财神门', '三宝不动：依次抓福袋、金元宝、翡翠',
-      [bag(), bag(596), ingot(192), ingot(528), jade()]],
+      [bag(), bag(596), ingot(192), ingot(528), jade(), jade(555)]],
     ['流金沙', '元宝横移：瞄着它将要到的位置',
-      [bag(), bag(596), ingot(498, 575, 73, 1.15), jade(333)]],
+      [bag(), bag(596), ingot(498, 575, 73, 1.15), ingot(180, 594, 41, -1.15), jade(333), jade(562)]],
     ['碎石坡', '石头挡路：从石头侧面擦过去',
-      [bag(), bag(596), ingot(505, 575, 63, 1.16), jade(248), jade(360), rock(352, 570, 36), rock(566, 680, 35)]],
+      [bag(), bag(596), ingot(505, 575, 63, 1.16), ingot(137, 601, 35, -1.16),
+        jade(248), jade(360), rock(352, 570, 36), rock(566, 680, 35)]],
     ['翡翠潭', '深处两宝反向移动，注意飞行提前量',
-      [bag(), bag(596), ingot(485, 569, 73, 1.24), jade(335, 771, 83, -1.24), rock(278, 557, 34)]],
+      [bag(), bag(596), ingot(485, 569, 73, 1.24), ingot(154, 600, 35, 1.24),
+        jade(335, 771, 83, -1.24), jade(559, 760, 45, -1.24, 0, 1.1), rock(278, 557, 34)]],
     ['闸门洞', '移动闸门开口过来时，让钩穿过去',
-      [bag(), bag(596), ingot(462, 585, 69, 1.24), jade(345, 775, 71, -1.24), rock(255, 617, 34)],
+      [bag(), bag(596), ingot(462, 585, 69, 1.24), ingot(205, 679, 45, 1.24),
+        jade(345, 775, 71, -1.24), jade(569, 760, 42, -1.24, 0, 1.1), rock(255, 617, 34)],
       [gate(492, 389, 169, 87, .86, .4)]],
     ['暗流井', '横风会吹偏飞钩，出钩前看风向',
       [bag(), bag(596), ingot(467, 588, 77, 1.3), jade(337, 773, 83, -1.3), rock(260, 608, 34)],
@@ -63,6 +66,8 @@
     const [name, rule, layout, gates = [], gust] = config;
     const [hookName, ability] = hooks[level - 1];
     const outSpeed = level >= 5 ? 1010 : 820;
+    const forgiving = level <= 5;
+    const maxShots = forgiving ? 4 : 3;
     const returnBoost = level >= 4 ? 1.29 : 1;
     const widthBonus = level >= 3 ? 6 : 0;
     const resistance = level >= 6 ? .65 : 1;
@@ -71,7 +76,7 @@
     const bars = [];
     const seen = Object.create(null);
     let tick = 0, remainder = 0, swing = 0, angle = 0, length = home;
-    let phase = 'aim', left = 3, matched = 0, combo = 0;
+    let phase = 'aim', left = maxShots, matched = 0, combo = 0;
     let target = null, hit = false, feedback = '', feedbackUntil = 0;
     let launchWind = 0;
 
@@ -121,10 +126,14 @@
       else if (item.kind === 'rock') feedback = '很遗憾，抓到石头了';
       else if (seen[item.kind]) feedback = '很遗憾，重复抓到' + names[item.kind];
       else if (!hit) feedback = '很遗憾，顺序错了，应先抓' + names[order[matched]];
-      else if (combo === 2) feedback = '三宝大满贯！';
+      else if (matched === order.length - 1) feedback = '三宝大满贯！';
       else feedback = names[item.kind] + '到手' + (combo ? ' · ' + (combo + 1) + '连击' : '');
+      if (forgiving && !hit) {
+        feedback += left >= order.length - matched ? '。还可继续，下一钩抓' + names[order[matched]] + '。' :
+          '。剩余出钩不足，无法集齐三宝。';
+      }
       if (item) {
-        if (item.kind !== 'rock') seen[item.kind] = true;
+        if (item.kind !== 'rock' && (!forgiving || hit)) seen[item.kind] = true;
         items.splice(items.indexOf(item), 1);
       }
       phase = 'back';
@@ -135,7 +144,7 @@
       const time = tick * dt;
       moveScene(time);
       if (phase === 'aim') {
-        let speed = .82 + (3 - left) * .08;
+        let speed = .82 + (maxShots - left) * .08;
         if (level >= 8) {
           const wind = windAt(time);
           const near = items.some(item => item.kind === order[matched] &&
@@ -174,7 +183,8 @@
           if (hit) matched++;
           combo = hit ? combo + 1 : 0;
           target = null;
-          phase = left ? 'aim' : combo === 3 ? 'won' : 'lost';
+          phase = matched === order.length ? 'won' :
+            !left || (forgiving && left < order.length - matched) ? 'lost' : 'aim';
           feedbackUntil = tick + (hit ? 86 : 138);
         }
       }
@@ -210,7 +220,7 @@
         }
       }
       return {
-        level, name, rule, hookName, ability, time: tick * dt, phase, left,
+        level, name, rule, hookName, ability, time: tick * dt, phase, left, maxShots,
         next: order[matched] || null, combo, feedback,
         origin: { ...origin }, tip: point(length, wind), angle,
         items: items.map(({ kind, x, y, r }) => ({ kind, x, y, r })),

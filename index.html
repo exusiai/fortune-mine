@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#51101c">
-  <meta name="description" content="每层三钩，按顺序抓齐福袋、金元宝、翡翠。跟财神闯十层，挑战百万年薪！">
+  <meta name="description" content="前五层四钩，后五层三钩。按顺序抓齐福袋、金元宝、翡翠，跟财神挑战百万年薪！">
   <title>财神抓金 · 十层百万挑战</title>
   <link rel="stylesheet" href="./game.css">
   <link rel="stylesheet" href="./report.css">
@@ -21,7 +21,10 @@
           <span class="fm-seal" aria-hidden="true">財</span>
           <div><p class="fm-kicker">新春限时 · 十层百万挑战</p><h1>财神抓金</h1></div>
         </div>
-        <button class="fm-mute fm-button" type="button" id="mute" aria-label="静音" aria-pressed="false"><span aria-hidden="true">♪</span> <span id="sound-label">音效开</span></button>
+        <div class="fm-header-actions">
+          <button class="fm-button fm-outline fm-exit" type="button" id="exit">退出并结算</button>
+          <button class="fm-mute fm-button" type="button" id="mute" aria-label="静音" aria-pressed="false"><span aria-hidden="true">♪</span> <span id="sound-label">音效开</span></button>
+        </div>
       </header>
       <div class="fm-layout">
         <section class="fm-console" aria-label="闯关信息">
@@ -36,7 +39,7 @@
           <div class="fm-metrics">
             <div class="fm-count">
               <span class="fm-label">剩余出钩</span>
-              <strong><span id="left">3</span> <small>/ 3</small></strong>
+              <strong><span id="left">4</span> <small id="max-shots">/ 4</small></strong>
             </div>
             <div class="fm-next">
               <canvas id="next-icon" width="96" height="96" aria-hidden="true"></canvas>
@@ -57,16 +60,16 @@
             <div class="fm-overlay" id="overlay">
               <section class="fm-card" aria-labelledby="card-title" aria-describedby="card-message">
                 <p class="fm-kicker" id="card-tag">闯关图解</p>
-                <h2 id="card-title">三钩集三宝</h2>
-                <p id="card-message">三钩按顺序抓齐，向下闯十层，挑战百万年薪。</p>
+                <h2 id="card-title">按序集三宝</h2>
+                <p id="card-message">按顺序抓齐三宝，向下闯十层，挑战百万年薪。</p>
                 <ol class="fm-order" id="order">
                   <li><canvas width="120" height="120" data-kind="bag" aria-hidden="true"></canvas><span>① 福袋</span></li>
                   <li><canvas width="120" height="120" data-kind="ingot" aria-hidden="true"></canvas><span>② 金元宝</span></li>
                   <li><canvas width="120" height="120" data-kind="jade" aria-hidden="true"></canvas><span>③ 翡翠</span></li>
                 </ol>
                 <canvas class="fm-upgrade" id="upgrade" width="224" height="160" hidden aria-hidden="true"></canvas>
-                <p class="fm-card-detail" id="card-detail">抓错、抓到石头或空钩，都消耗一次。</p>
-                <div class="fm-card-actions"><button class="fm-button fm-gold" id="main-action" type="button">开始挑战</button><button class="fm-button fm-outline" id="sub-action" type="button" hidden>结束结算</button></div>
+                <p class="fm-card-detail" id="card-detail">前五层四钩，允许失误一次；后五层三钩，不能失误。</p>
+                <div class="fm-card-actions"><button class="fm-button fm-gold" id="main-action" type="button">开始挑战</button><button class="fm-button fm-outline" id="sub-action" type="button">退出并结算</button></div>
               </section>
             </div>
           </div>
